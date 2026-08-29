@@ -23,10 +23,10 @@ And at the API level, `tests/generate.test.js` → `"exactly-once: same key + sa
 Same test above, plus `"same key, different body -> 409 conflict, no new event created"` — a reused key with a *different* payload is rejected outright, not silently accepted as the original, and the event count stays at 1.
 
 ```
-Test Suites: 4 passed, 4 total
-Tests:       22 passed, 22 total
+Test Suites: 5 passed, 5 total
+Tests:       27 passed, 27 total
 Snapshots:   0 total
-Time:        9.654 s
+Time:        13.373 s
 Ran all test suites.
 ```
 
@@ -105,7 +105,7 @@ cost_micros           : 0
 
 **☑ Tests cover duplicate prevention, quota boundaries, cost calculations, invalid/duplicate webhooks.**
 
-Full suite, 4 files: `pricing.test.js` (5 tests), `generate.test.js` (8 tests), `usage.test.js` (3 tests), `webhooks.test.js` (6 tests) — 22 total. See individual sections above for what each proves.
+Full suite, 5 files: `pricing.test.js` (5 tests), `generate.test.js` (8 tests), `usage.test.js` (3 tests), `webhooks.test.js` (6 tests), `period-rollover.test.js` (5 tests) — 27 total. See individual sections above for what each proves.
 
 **☑ README has an architecture diagram and setup instructions; all five submission-pack files are present.**
 
