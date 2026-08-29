@@ -1,0 +1,54 @@
+# FlyRank Capstone — Evaluator Manifest
+#
+# Prerequisites before using this manifest:
+#   - Docker Postgres running:
+#       docker run --name flyrank-db -e POSTGRES_PASSWORD=devpassword -e POSTGRES_DB=flyrank -p 5432:5432 -d postgres:16
+#   - .env populated from .env.example (DATABASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRO_PRICE_ID)
+#   - npm install already run
+
+run: npm start
+seed: npm run migrate && npm run seed
+test: npm test
+
+base_url: http://localhost:3000
+
+probes:
+  - name: generate
+    method: POST
+    path: /generate
+    auth: "Authorization: Bearer <tenant_api_key>"
+    headers_required:
+      - Idempotency-Key
+    description: >
+      Dummy billable action. Exactly-once per (tenant, Idempotency-Key);
+      enforces monthly quota before allowing the call; returns 200 on success,
+      409 on a same-key/different-body conflict, 429 over quota, 402 on an
+      inactive subscription, 400 on missing/invalid Idempotency-Key or body.
+
+  - name: usage
+    method: GET
+    path: /usage
+    auth: "Authorization: Bearer <tenant_api_key>"
+    description: >
+      Current-period usage, plan limits, and cost rollup for the authenticated tenant.
+
+  - name: checkout
+    method: POST
+    path: /checkout
+    auth: "Authorization: Bearer <tenant_api_key>"
+    description: >
+      Creates a Stripe test-mode Checkout Session for upgrading the tenant to Pro.
+      Returns { checkout_url }. Complete manually with test card 4242 4242 4242 4242.
+
+  - name: webhooks
+    method: POST
+    path: /webhooks/stripe
+    auth: "stripe-signature header, verified against STRIPE_WEBHOOK_SECRET"
+    description: >
+      Receives Stripe webhook events. Probe via the Stripe CLI
+      (stripe trigger checkout.session.completed / customer.subscription.updated),
+      not by hand — a request without a valid signature is expected to return 400
+      with zero state change, and replaying the same event ID twice should be
+      processed only once.
+
+demo_tenant_setup: node db/seed-tenant.js
